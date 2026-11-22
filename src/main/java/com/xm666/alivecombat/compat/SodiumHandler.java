@@ -1,5 +1,6 @@
 package com.xm666.alivecombat.compat;
 
+import net.neoforged.fml.ModList;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.mixin.transformer.ClassInfo;
 
@@ -12,6 +13,10 @@ public class SodiumHandler {
     }
 
     private static boolean isSodiumLoaded() {
+        if (ModList.get().isLoaded("asyncparticles") && AsyncParticlesHandler.isGpuParticles()) {
+            return false;
+        }
+
         return isMixinApplied("net.minecraft.client.particle.SingleQuadParticle", "net.caffeinemc.mods.sodium.mixin.features.render.particle.SingleQuadParticleMixin");
     }
 
