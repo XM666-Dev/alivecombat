@@ -14,8 +14,6 @@ public class HeldAttackHandler {
         if (!(entity instanceof LivingEntity living) || !living.isUsingItem()) return false;
 
         var stack = living.getUseItem();
-        if (stack.isEmpty()) return false;
-
         return stack.canPerformAction(ToolActions.SHIELD_BLOCK)
                 || ModList.get().isLoaded("spartanweaponry") && SpartanWeaponryHandler.canMeleeBlock(stack)
                 || TaCZHandler.isGun(stack);
