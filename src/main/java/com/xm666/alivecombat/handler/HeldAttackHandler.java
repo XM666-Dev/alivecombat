@@ -16,7 +16,7 @@ public class HeldAttackHandler {
         if (stack.isEmpty()) return false;
 
         return stack.canPerformAction(ToolActions.SHIELD_BLOCK)
-                || ModList.get().isLoaded("spartanweaponry")
-                && SpartanWeaponryHandler.canMeleeBlock(stack);
+                || ModList.get().isLoaded("spartanweaponry") && SpartanWeaponryHandler.canMeleeBlock(stack)
+                || TaCZHandler.isGun(stack);
     }
 }
