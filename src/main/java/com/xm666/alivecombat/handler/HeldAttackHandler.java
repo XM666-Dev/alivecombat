@@ -1,6 +1,7 @@
 package com.xm666.alivecombat.handler;
 
 import com.xm666.alivecombat.compat.SpartanWeaponryHandler;
+import com.xm666.alivecombat.compat.TaCZHandler;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.ToolActions;
