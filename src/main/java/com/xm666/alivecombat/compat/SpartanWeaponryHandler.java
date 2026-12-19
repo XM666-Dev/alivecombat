@@ -1,7 +1,7 @@
 package com.xm666.alivecombat.compat;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.ToolActions;
+import net.minecraftforge.common.ToolAction;
 
 public class SpartanWeaponryHandler {
     public static final ToolAction MELEE_BLOCK = ToolAction.get("spartanweaponry:melee_block");
