@@ -1,21 +1,15 @@
 package com.xm666.alivecombat.handler;
 
 import com.xm666.alivecombat.compat.SpartanWeaponryHandler;
-import com.xm666.alivecombat.compat.TaCZHandler;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.ToolActions;
-import net.minecraftforge.fml.ModList;
 
 public class HeldAttackHandler {
     public static boolean heldAttack = false;
 
-    public static boolean isUsingBlocking(Entity entity) {
-        if (!(entity instanceof LivingEntity living) || !living.isUsingItem()) return false;
-
-        var stack = living.getUseItem();
+    public static boolean isUsingUnavailableItem(Player player) {
+        var stack = player.getUseItem();
         return stack.canPerformAction(ToolActions.SHIELD_BLOCK)
-                || ModList.get().isLoaded("spartanweaponry") && SpartanWeaponryHandler.canMeleeBlock(stack)
-                || TaCZHandler.isGun(stack);
+                || SpartanWeaponryHandler.canMeleeBlock(stack);
     }
 }
