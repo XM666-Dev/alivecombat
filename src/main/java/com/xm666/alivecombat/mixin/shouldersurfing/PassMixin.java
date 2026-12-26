@@ -87,7 +87,8 @@ public class PassMixin {
             @WrapMethod(method = "pick")
             private HitResult wrapPick(PickContext context, double interactionRangeOverride, float partialTick, MultiPlayerGameMode gameMode, Operation<HitResult> original) {
                 var passHitResult = original.call(context, interactionRangeOverride, partialTick, gameMode);
-                if (!PassHandler.isPassEnabled() || passHitResult.getType() != HitResult.Type.BLOCK) return passHitResult;
+                if (!PassHandler.isPassEnabled() || passHitResult.getType() != HitResult.Type.BLOCK)
+                    return passHitResult;
 
                 PassHandler.passDead = false;
                 var originalHitResult = original.call(context, interactionRangeOverride, partialTick, gameMode);
