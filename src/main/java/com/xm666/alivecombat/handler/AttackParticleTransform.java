@@ -1,52 +1,35 @@
 package com.xm666.alivecombat.handler;
 
-import net.minecraft.util.Mth;
+import com.xm666.alivecombat.Config;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 public enum AttackParticleTransform {
-    GENERAL {
-        @Override
-        public float getRoll() {
-            return 0.0F;
-        }
+    GENERAL(Config.ATTACK_PARTICLE_GENERAL),
+    CRITICAL(Config.ATTACK_PARTICLE_CRITICAL),
+    SPRINT(Config.ATTACK_PARTICLE_SPRINT);
 
-        @Override
-        public Vec3 getOffset() {
-            return new Vec3(0.0, -0.25, 0.0);
-        }
-    },
-    CRITICAL {
-        @Override
-        public float getRoll() {
-            return -Mth.HALF_PI;
-        }
+    private final Config.AttackParticleSettings settings;
 
-        @Override
-        public Vec3 getOffset() {
-            return new Vec3(0.25, -0.5, 0.0);
-        }
-    },
-    SPRINT {
-        @Override
-        public float getRoll() {
-            return -Mth.HALF_PI * 0.5F;
-        }
+    AttackParticleTransform(Config.AttackParticleSettings settings) {
+        this.settings = settings;
+    }
 
-        @Override
-        public Vec3 getOffset() {
-            return new Vec3(0.125, -0.125, 0.0);
-        }
-    };
+    public float getRoll() {
+        return (float) Math.toRadians(settings.roll().get());
+    }
 
-    public abstract float getRoll();
+    public Vec3 getOffset() {
+        return new Vec3(settings.offsetX().get(), settings.offsetY().get(), settings.offsetZ().get());
+    }
 
-    public abstract Vec3 getOffset();
-
-    public Vec3 getPosition(Vec3 hitPoint, Vec3 viewVector) {
-        var quaternionf = new Quaternionf().lookAlong(viewVector.toVector3f(), new Vector3f(0.0F, -1.0F, 0.0F));
-        var offset = new Vec3(quaternionf.transform(getOffset().reverse().toVector3f())).add(viewVector.scale(-0.5));
-        return hitPoint.add(offset);
+    public Vec3 getPosition(Vec3 hitPoint, Vec3 viewVector, Vec3 viewUp) {
+        var forward = viewVector.normalize();
+        var right = forward.cross(viewUp).normalize();
+        var up = right.cross(forward);
+        var offset = getOffset();
+        var worldOffset = right.scale(offset.x)
+                .add(up.scale(offset.y))
+                .add(forward.scale(offset.z));
+        return hitPoint.add(worldOffset);
     }
 }

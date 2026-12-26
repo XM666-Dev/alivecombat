@@ -54,6 +54,10 @@ public class PassHandler {
         }
     }
 
+    public static boolean isPassEnabled() {
+        return passEnabled && !InputHandler.HOLD_TO_DISABLE_PASS_MAPPING.get().isDown();
+    }
+
     public static boolean isHoldingTools(Entity entity) {
         if (!(entity instanceof LivingEntity living)) return false;
 

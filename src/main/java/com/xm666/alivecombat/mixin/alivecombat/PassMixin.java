@@ -28,7 +28,7 @@ public class PassMixin {
         private static class GameRendererMixin {
             @ModifyVariable(method = "pick", at = @At(value = "LOAD", ordinal = 3), name = "d1")
             private double modifyDistanceSquare(double distanceSquare, @Local(argsOnly = true) float partialTick, @Local Entity entity, @Local(name = "entityReach") double entityInteractionRange, @Local(name = "vec3") Vec3 eyePosition) {
-                if (!PassHandler.passEnabled) return distanceSquare;
+                if (!PassHandler.isPassEnabled()) return distanceSquare;
 
                 PassHandler.passCollisionless = true;
                 var hitResult = entity.pick(entityInteractionRange, partialTick, false);
@@ -59,7 +59,7 @@ public class PassMixin {
                     return;
                 }
 
-                if (PassHandler.passEnabled) {
+                if (PassHandler.isPassEnabled()) {
                     if (Config.PASS_COLLISIONLESS_HOLDING_TOOL.get() && PassHandler.isHoldingTools(entity)) {
                         mc.hitResult = PassHandler.callQueried(partialTick, original);
                         return;
@@ -101,7 +101,7 @@ public class PassMixin {
                 }
 
                 var passHitResult = PassHandler.callQueried(partialTick, original);
-                if (!PassHandler.passEnabled || passHitResult.getType() != HitResult.Type.BLOCK) {
+                if (!PassHandler.isPassEnabled() || passHitResult.getType() != HitResult.Type.BLOCK) {
                     mc.hitResult = passHitResult;
                     return;
                 }
@@ -123,7 +123,7 @@ public class PassMixin {
             @ModifyReturnValue(method = "isPickable", at = @At(value = "RETURN"))
             private boolean modifyPickable(boolean original) {
                 var living = (LivingEntity) (Object) this;
-                if (!living.level().isClientSide() || !PassHandler.passEnabled || !PassHandler.passDead || !original)
+                if (!living.level().isClientSide() || !PassHandler.isPassEnabled() || !PassHandler.passDead || !original)
                     return original;
 
                 return living.isAlive();
@@ -143,7 +143,7 @@ public class PassMixin {
                     return;
                 }
 
-                if (PassHandler.passEnabled) {
+                if (PassHandler.isPassEnabled()) {
                     if (Config.PASS_ALLY_HOLDING_TOOL.get() && PassHandler.isHoldingTools(entity)) {
                         mc.hitResult = PassHandler.callQueried(partialTick, original);
                         return;
@@ -168,7 +168,7 @@ public class PassMixin {
             @ModifyReturnValue(method = "isPickable", at = @At(value = "RETURN"))
             private boolean modifyPickable(boolean original) {
                 var living = (LivingEntity) (Object) this;
-                if (!living.level().isClientSide() || !PassHandler.passEnabled || !PassHandler.passAlly || !original)
+                if (!living.level().isClientSide() || !PassHandler.isPassEnabled() || !PassHandler.passAlly || !original)
                     return original;
 
                 var mc = Minecraft.getInstance();

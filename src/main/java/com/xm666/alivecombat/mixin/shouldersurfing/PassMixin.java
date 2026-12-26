@@ -32,7 +32,7 @@ public class PassMixin {
 
             @ModifyReceiver(method = "pick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/BlockHitResult;getLocation()Lnet/minecraft/world/phys/Vec3;"))
             private BlockHitResult modifyHitResult(BlockHitResult instance, @Local(argsOnly = true) PickContext context, @Local(name = "interactionRange") double interactionRange, @Local(argsOnly = true) float partialTick) {
-                if (!PassHandler.passEnabled) return instance;
+                if (!PassHandler.isPassEnabled()) return instance;
 
                 PassHandler.passCollisionless = true;
                 var hitResult = pickBlocks(context, interactionRange, partialTick);
@@ -56,7 +56,7 @@ public class PassMixin {
             @WrapMethod(method = "pick")
             private HitResult wrapPick(PickContext context, double interactionRangeOverride, float partialTick, MultiPlayerGameMode gameMode, Operation<HitResult> original) {
                 var player = (Player) context.entity();
-                if (PassHandler.passEnabled) {
+                if (PassHandler.isPassEnabled()) {
                     if (Config.PASS_COLLISIONLESS_HOLDING_TOOL.get() && PassHandler.isHoldingTools(player))
                         return original.call(context, interactionRangeOverride, partialTick, gameMode);
                     if (Config.PASS_COLLISIONLESS_INTERACTION_BLOCKED.get()) {
@@ -87,7 +87,7 @@ public class PassMixin {
             @WrapMethod(method = "pick")
             private HitResult wrapPick(PickContext context, double interactionRangeOverride, float partialTick, MultiPlayerGameMode gameMode, Operation<HitResult> original) {
                 var passHitResult = original.call(context, interactionRangeOverride, partialTick, gameMode);
-                if (!PassHandler.passEnabled || passHitResult.getType() != HitResult.Type.BLOCK) return passHitResult;
+                if (!PassHandler.isPassEnabled() || passHitResult.getType() != HitResult.Type.BLOCK) return passHitResult;
 
                 PassHandler.passDead = false;
                 var originalHitResult = original.call(context, interactionRangeOverride, partialTick, gameMode);
@@ -106,7 +106,7 @@ public class PassMixin {
             @WrapMethod(method = "pick")
             private HitResult wrapPick(PickContext context, double interactionRangeOverride, float partialTick, MultiPlayerGameMode gameMode, Operation<HitResult> original) {
                 var player = (Player) context.entity();
-                if (PassHandler.passEnabled) {
+                if (PassHandler.isPassEnabled()) {
                     if (Config.PASS_ALLY_HOLDING_TOOL.get() && PassHandler.isHoldingTools(player))
                         return original.call(context, interactionRangeOverride, partialTick, gameMode);
                     if (Config.PASS_ALLY_INTERACTION_BLOCKED.get()) {
