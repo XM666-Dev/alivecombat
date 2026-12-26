@@ -43,18 +43,20 @@ public class AttackParticleHandler {
         var boundingBox = target.getBoundingBox();
         var eyePosition = player.getEyePosition(partialTick);
         var viewVector = player.getViewVector(partialTick);
+        var viewUp = player.getUpVector(partialTick);
         var isShoulderSurfing = ModList.get().isLoaded("shouldersurfing") && ShoulderSurfingHandler.isShoulderSurfing();
         if (isShoulderSurfing) {
             var camera = mc.gameRenderer.getMainCamera();
             eyePosition = camera.getPosition();
             viewVector = new Vec3(camera.getLookVector()).normalize();
+            viewUp = new Vec3(camera.getUpVector());
         }
 
         var partialType = getParticleType();
         var hitPosition = eyePosition.add(viewVector);
         var hitPoint = ClipHandler.expandedClip(boundingBox, eyePosition, hitPosition);
         var particleTransform = getParticleTransform(isCriticalHit, isSprintHit);
-        var position = particleTransform.getPosition(hitPoint, viewVector);
+        var position = particleTransform.getPosition(hitPoint, viewVector, viewUp);
         var roll = particleTransform.getRoll();
         sendParticles(partialType, position.x, position.y, position.z, 0, 0.0, roll, 0.0, 1.0);
     }

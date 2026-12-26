@@ -28,7 +28,7 @@ public class PassMixin {
         private static class GameRendererMixin {
             @ModifyReceiver(method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/HitResult;getLocation()Lnet/minecraft/world/phys/Vec3;"))
             private HitResult modifyHitResult(HitResult instance, @Local(argsOnly = true) Entity entity, @Local(argsOnly = true, ordinal = 1) double entityInteractionRange, @Local(argsOnly = true) float partialTick) {
-                if (!PassHandler.passEnabled) return instance;
+                if (!PassHandler.isPassEnabled()) return instance;
 
                 PassHandler.passCollisionless = true;
                 var hitResult = entity.pick(entityInteractionRange, partialTick, false);
@@ -52,7 +52,7 @@ public class PassMixin {
         private static class GameRendererMixin {
             @WrapMethod(method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;")
             private HitResult wrapPick(Entity entity, double blockInteractionRange, double entityInteractionRange, float partialTick, Operation<HitResult> original) {
-                if (PassHandler.passEnabled) {
+                if (PassHandler.isPassEnabled()) {
                     if (Config.PASS_COLLISIONLESS_HOLDING_TOOL.get() && PassHandler.isHoldingTools(entity))
                         return original.call(entity, blockInteractionRange, entityInteractionRange, partialTick);
                     if (Config.PASS_COLLISIONLESS_INTERACTION_BLOCKED.get()) {
@@ -83,7 +83,8 @@ public class PassMixin {
             @WrapMethod(method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;")
             private HitResult wrapPick(Entity entity, double blockInteractionRange, double entityInteractionRange, float partialTick, Operation<HitResult> original) {
                 var passHitResult = original.call(entity, blockInteractionRange, entityInteractionRange, partialTick);
-                if (!PassHandler.passEnabled || passHitResult.getType() != HitResult.Type.BLOCK) return passHitResult;
+                if (!PassHandler.isPassEnabled() || passHitResult.getType() != HitResult.Type.BLOCK)
+                    return passHitResult;
 
                 PassHandler.passDead = false;
                 var orignalHitResult = original.call(entity, blockInteractionRange, entityInteractionRange, partialTick);
@@ -99,7 +100,7 @@ public class PassMixin {
             @ModifyReturnValue(method = "isPickable", at = @At(value = "RETURN"))
             private boolean modifyPickable(boolean original) {
                 var living = (LivingEntity) (Object) this;
-                if (!living.level().isClientSide() || !PassHandler.passEnabled || !PassHandler.passDead || !original)
+                if (!living.level().isClientSide() || !PassHandler.isPassEnabled() || !PassHandler.passDead || !original)
                     return original;
 
                 return living.isAlive();
@@ -112,7 +113,7 @@ public class PassMixin {
         private static class GameRendererMixin {
             @WrapMethod(method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;")
             private HitResult wrapPick(Entity entity, double blockInteractionRange, double entityInteractionRange, float partialTick, Operation<HitResult> original) {
-                if (PassHandler.passEnabled) {
+                if (PassHandler.isPassEnabled()) {
                     if (Config.PASS_ALLY_HOLDING_TOOL.get() && PassHandler.isHoldingTools(entity))
                         return original.call(entity, blockInteractionRange, entityInteractionRange, partialTick);
                     if (Config.PASS_ALLY_INTERACTION_BLOCKED.get()) {
@@ -133,7 +134,7 @@ public class PassMixin {
             @ModifyReturnValue(method = "isPickable", at = @At(value = "RETURN"))
             private boolean modifyPickable(boolean original) {
                 var living = (LivingEntity) (Object) this;
-                if (!living.level().isClientSide() || !PassHandler.passEnabled || !PassHandler.passAlly || !original)
+                if (!living.level().isClientSide() || !PassHandler.isPassEnabled() || !PassHandler.passAlly || !original)
                     return original;
 
                 var mc = Minecraft.getInstance();

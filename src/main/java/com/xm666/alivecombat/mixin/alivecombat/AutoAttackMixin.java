@@ -3,6 +3,7 @@ package com.xm666.alivecombat.mixin.alivecombat;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.xm666.alivecombat.handler.AutoAttackHandler;
@@ -10,6 +11,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
@@ -66,7 +69,9 @@ public class AutoAttackMixin {
     @Mixin(MultiPlayerGameMode.class)
     private static class MultiPlayerGameModeMixin {
         @Inject(method = "destroyBlock", at = @At(value = "RETURN", ordinal = 4))
-        private void onDestroyBlock(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        private void onDestroyBlock(BlockPos pos, CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 0) BlockState blockState, @Local Level level) {
+            if (blockState.getCollisionShape(level, pos).isEmpty()) return;
+
             AutoAttackHandler.timer.stop();
         }
     }

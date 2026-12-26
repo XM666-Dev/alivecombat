@@ -19,8 +19,16 @@ public class InputHandler {
             "key.categories.misc"
     ));
 
+    public static final Lazy<KeyMapping> HOLD_TO_DISABLE_PASS_MAPPING = Lazy.of(() -> new KeyMapping(
+            "key.alivecombat.holdToDisablePass",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_UNKNOWN,
+            "key.categories.misc"
+    ));
+
     @SubscribeEvent
     public static void registerBindings(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE_PASS_MAPPING.get());
+        event.register(HOLD_TO_DISABLE_PASS_MAPPING.get());
     }
 }
